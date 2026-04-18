@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Salon Management System | Book Your Beauty Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-pending { background: #fef3c7; color: #d97706; }
+        .status-confirmed { background: #dbeafe; color: #2563eb; }
+        .status-completed { background: #d1fae5; color: #059669; }
+        .status-cancelled { background: #fee2e2; color: #dc2626; }
+        
+        .service-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .calendar-day {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .calendar-day:hover:not(.disabled) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .selected-date {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .time-slot {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .time-slot:hover:not(.booked) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .booked {
+            background: #e5e7eb;
+            color: #9ca3af;
+            cursor: not-allowed;
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        
+        .selected-time {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .modal-enter {
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .input-focus-effect:focus {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ripple:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+        
+        .ripple:hover:after {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .tab-inactive {
+            color: #6b7280;
+        }
+        
+        .tab-inactive:hover {
+            background: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+    <!-- Navigation Bar -->
+    <nav class="gradient-bg text-white shadow-2xl sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3 cursor-pointer group" onclick="window.location.reload()">
+                    <i class="fas fa-spa text-3xl group-hover:rotate-180 transition-transform duration-500"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight">Luxury Salon</h1>
+                        <p class="text-xs opacity-90">Where Beauty Meets Excellence</p>
+                    </div>
+                </div>
+                <div id="nav-buttons" class="flex space-x-4">
+                    <!-- Dynamic navigation will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="main-content" class="container mx-auto px-6 py-8 min-h-screen">
+        <!-- Dynamic content will be inserted here -->
+    </div>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white mt-16 py-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-spa text-2xl"></i>
+                        <h3 class="text-xl font-bold">Luxury Salon</h3>
+                    </div>
+                    <p class="text-sm opacity-90">Premium beauty services for the modern individual.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-sm opacity-90">
+                        <li><a href="#" onclick="showServices()" class="hover:opacity-100 transition">Services</a></li>
+                        <li><a href="#" onclick="showMyAppointments()" class="hover:opacity-100 transition">Appointments</a></li>
+                        <li><a href="#" onclick="showDashboard()" class="hover:opacity-100 transition">Dashboard</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">Contact Info</h4>
+                    <ul class="space-y-2 text-sm opacity-90">
+                        <li><i class="fas fa-phone mr-2"></i> +1 234 567 890</li>
+                        <li><i class="fas fa-envelope mr-2"></i> info@luxurysalon.com</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> 123 Beauty Street, NY</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">Working Hours</h4>
+                    <ul class="space-y-2 text-sm opacity-90">
+                        <li>Mon - Fri: 9:00 AM - 8:00 PM</li>
+                        <li>Saturday: 10:00 AM - 6:00 PM</li>
+                        <li>Sunday: Closed</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white border-opacity-20 mt-8 pt-6 text-center text-sm opacity-75">
+                <p>&copy; 2024 Luxury Salon. All rights reserved. | Crafted with <i class="fas fa-heart text-red-500"></i> for beauty</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== DATA MODELS ====================
+        let currentUser = null;
+        let selectedService = null;
+        let selectedDate = null;
+        let selectedTime = null;
+        let activeTab = 'login';
+
+        // Initialize localStorage with default data
+        function initializeData() {
+            if (!localStorage.getItem('users')) {
+                const defaultUsers = [
+                    {
+                        id: 1,
+                        username: 'admin',
+                        email: 'admin@luxurysalon.com',
+                        password: 'admin123',
+                        fullName: 'Sarah Johnson',
+                        phoneNumber: '+1 234 567 8901',
+                        role: 'ADMIN',
+                        createdAt: new Date().toISOString(),
+                        profilePicture: '👩‍💼',
+                        address: '123 Admin Street, NY',
+                        preferences: { newsletter: true, reminders: true }
+                    },
+                    {
+                        id: 2,
+                        username: 'emma_watson',
+                        email: 'emma@example.com',
+                        password: 'emma123',
+                        fullName: 'Emma Watson',
+                        phoneNumber: '+1 234 567 8902',
+                        role: 'CUSTOMER',
+                        createdAt: new Date().toISOString(),
+                        profilePicture: '👩',
+                        address: '456 Customer Ave, NY',
+                        preferences: { newsletter: true, reminders: true }
+                    },
+                    {
+                        id: 3,
+                        username: 'michael_brown',
+                        email: 'michael@example.com',
+                        password: 'michael123',
+                        fullName: 'Michael Brown',
+                        phoneNumber: '+1 234 567 8903',
+                        role: 'CUSTOMER',
+                        createdAt: new Date().toISOString(),
+                        profilePicture: '👨',
+                        address: '789 Client Blvd, NY',
+                        preferences: { newsletter: false, reminders: true }
+                    }
+                ];
+                localStorage.setItem('users', JSON.stringify(defaultUsers));
+                localStorage.setItem('nextUserId', '4');
+            }
+
+            if (!localStorage.getItem('services')) {
+                const defaultServices = [
+                    { id: 1, name: 'Classic Haircut', description: 'Professional haircut with styling and blow-dry', price: 35, duration: 30, category: 'Hair', isActive: true, image: 'fa-cut', popularity: 95 },
+                    { id: 2, name: 'Luxury Hair Color', description: 'Premium hair coloring with Olaplex treatment', price: 120, duration: 120, category: 'Hair', isActive: true, image: 'fa-palette', popularity: 88 },
+                    { id: 3, name: 'Deluxe Manicure', description: 'Nail care, shaping, cuticle treatment, and gel polish', price: 45, duration: 60, category: 'Nails', isActive: true, image: 'fa-hand-peace', popularity: 92 },
+                    { id: 4, name: 'Spa Pedicure', description: 'Complete foot care with massage and paraffin treatment', price: 55, duration: 75, category: 'Nails', isActive: true, image: 'fa-foot', popularity: 87 },
+                    { id: 5, name: 'Royal Facial', description: 'Deep cleansing with organic products and mask', price: 85, duration: 75, category: 'Skin', isActive: true, image: 'fa-face-smile', popularity: 94 },
+                    { id: 6, name: 'Swedish Massage', description: 'Full body relaxation massage with essential oils', price: 95, duration: 60, category: 'Spa', isActive: true, image: 'fa-hand-holding-heart', popularity: 96 },
+                    { id: 7, name: 'Bridal Makeup', description: 'Professional makeup for weddings and special events', price: 150, duration: 90, category: 'Makeup', isActive: true, image: 'fa-brush', popularity: 98 },
+                    { id: 8, name: 'Brazilian Waxing', description: 'Full body waxing with organic wax', price: 65, duration: 45, category: 'Hair Removal', isActive: true, image: 'fa-feather', popularity: 85 }
+                ];
+                localStorage.setItem('services', JSON.stringify(defaultServices));
+                localStorage.setItem('nextServiceId', '9');
+            }
+
+            if (!localStorage.getItem('appointments')) {
+                const sampleAppointments = [
+                    {
+                        id: 1,
+                        userId: 2,
+                        serviceId: 1,
+                        appointmentDate: new Date(Date.now() + 86400000).toISOString(),
+                        endTime: new Date(Date.now() + 86400000 + 1800000).toISOString(),
+                        status: 'CONFIRMED',
+                        notes: 'Prefer morning slot',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: 2,
+                        userId: 2,
+                        serviceId: 5,
+                        appointmentDate: new Date(Date.now() + 172800000).toISOString(),
+                        endTime: new Date(Date.now() + 172800000 + 4500000).toISOString(),
+                        status: 'PENDING',
+                        notes: '',
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('appointments', JSON.stringify(sampleAppointments));
+                localStorage.setItem('nextAppointmentId', '3');
+            }
+        }
+
+        // ==================== HELPER FUNCTIONS ====================
+        function showAlert(title, message, type = 'success') {
+            Swal.fire({
+                title: title,
+                text: message,
+                icon: type,
+                confirmButtonColor: '#667eea',
+                timer: 2500,
+                timerProgressBar: true,
+                showConfirmButton: true,
+                background: '#ffffff',
+                backdrop: true
+            });
+        }
+
+        function generateTimeSlots() {
+            const slots = [];
+            for (let hour = 9; hour <= 18; hour++) {
+                for (let minute = 0; minute < 60; minute += 30) {
+                    const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                    slots.push({ time, available: true });
+                }
+            }
+            return slots;
+        }
+
+        function getBookedSlotsForDate(date) {
+            const appointments = JSON.parse(localStorage.getItem('appointments'));
+            return appointments.filter(apt => {
+                const aptDate = new Date(apt.appointmentDate);
+                const selectedDateObj = new Date(date);
+                return aptDate.toDateString() === selectedDateObj.toDateString() && apt.status !== 'CANCELLED';
+            });
+        }
+
+        // ==================== LOGIN PAGE ====================
+        function showLogin() {
+            activeTab = 'login';
+            const html = `
+                <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
+                    <div class="max-w-md w-full space-y-8 bg-white rounded-2xl shadow-2xl p-10 transform transition-all hover:scale-105">
+                        <div class="text-center">
+                            <div class="mx-auto h-24 w-24 gradient-bg rounded-full flex items-center justify-center float-animation">
+                                <i class="fas fa-spa text-5xl text-white"></i>
+                            </div>
+                            <h2 class="mt-6 text-3xl font-extrabold gradient-text">Welcome Back</h2>
+                            <p class="mt-2 text-sm text-gray-600">Sign in to your account to continue</p>
+                        </div>
+                        
+                        <!-- Tab Switcher -->
+                        <div class="flex rounded-lg bg-gray-100 p-1 mt-6">
+                            <button onclick="showLogin()" class="flex-1 text-center py-2 rounded-lg transition ${activeTab === 'login' ? 'gradient-bg text-white' : 'text-gray-600 hover:bg-gray-200'}">
+                                <i class="fas fa-sign-in-alt mr-2"></i>Login
+                            </button>
+                            <button onclick="showRegister()" class="flex-1 text-center py-2 rounded-lg transition ${activeTab === 'register' ? 'gradient-bg text-white' : 'text-gray-600 hover:bg-gray-200'}">
+                                <i class="fas fa-user-plus mr-2"></i>Sign Up
+                            </button>
+                        </div>
+                        
+                        <form id="login-form" class="mt-8 space-y-6">
+                            <div class="rounded-md shadow-sm space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Username or Email</label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-user text-gray-400"></i>
+                                        </div>
+                                        <input type="text" id="login-username" class="appearance-none rounded-lg relative block w-full px-3 py-3 pl-10 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Enter username or email" required>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-lock text-gray-400"></i>
+                                        </div>
+                                        <input type="password" id="login-password" class="appearance-none rounded-lg relative block w-full px-3 py-3 pl-10 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Enter password" required>
+                                        <button type="button" onclick="togglePassword('login-password')" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                            <i class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <input id="remember-me" type="checkbox" class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded">
+                                    <label for="remember-me" class="ml-2 block text-sm text-gray-900">Remember me</label>
+                                </div>
+                                <div class="text-sm">
+                                    <a href="#" onclick="showForgotPassword()" class="font-medium text-purple-600 hover:text-purple-500">Forgot password?</a>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <button type="submit" class="ripple group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white gradient-bg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition transform hover:scale-105">
+                                    <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                                        <i class="fas fa-sign-in-alt text-white"></i>
+                                    </span>
+                                    Sign in
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center mt-4">
+                            <p class="text-xs text-gray-500">
+                                <i class="fas fa-info-circle"></i> Demo Accounts:<br>
+                                Admin: admin / admin123 | Customer: emma_watson / emma123
+                            </p>
+                        </div>
+                        
+                        <!-- Social Login Options -->
+                        <div class="mt-6">
+                            <div class="relative">
+                                <div class="absolute inset-0 flex items-center">
+                                    <div class="w-full border-t border-gray-300"></div>
+                                </div>
+                                <div class="relative flex justify-center text-sm">
+                                    <span class="px-2 bg-white text-gray-500">Or continue with</span>
+                                </div>
+                            </div>
+                            <div class="mt-6 grid grid-cols-2 gap-3">
+                                <button onclick="socialLogin('google')" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition">
+                                    <i class="fab fa-google mr-2"></i> Google
+                                </button>
+                                <button onclick="socialLogin('facebook')" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition">
+                                    <i class="fab fa-facebook mr-2"></i> Facebook
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+            
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+                
+                const users = JSON.parse(localStorage.getItem('users'));
+                const user = users.find(u => (u.username === username || u.email === username) && u.password === password);
+                
+                if (user) {
+                    currentUser = user;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    if (document.getElementById('remember-me').checked) {
+                        localStorage.setItem('rememberedUser', username);
+                    }
+                    showAlert('Welcome Back!', `Hello ${user.fullName || user.username}!`, 'success');
+                    updateNavigation();
+                    showDashboard();
+                } else {
+                    showAlert('Login Failed', 'Invalid username/email or password', 'error');
+                }
+            });
+        }
+
+        // ==================== REGISTER PAGE ====================
+        function showRegister() {
+            activeTab = 'register';
+            const html = `
+                <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
+                    <div class="max-w-md w-full space-y-8 bg-white rounded-2xl shadow-2xl p-10 transform transition-all hover:scale-105">
+                        <div class="text-center">
+                            <div class="mx-auto h-24 w-24 gradient-bg rounded-full flex items-center justify-center float-animation">
+                                <i class="fas fa-user-plus text-5xl text-white"></i>
+                            </div>
+                            <h2 class="mt-6 text-3xl font-extrabold gradient-text">Create Account</h2>
+                            <p class="mt-2 text-sm text-gray-600">Join our beauty family today</p>
+                        </div>
+                        
+                        <!-- Tab Switcher -->
+                        <div class="flex rounded-lg bg-gray-100 p-1 mt-6">
+                            <button onclick="showLogin()" class="flex-1 text-center py-2 rounded-lg transition ${activeTab === 'login' ? 'gradient-bg text-white' : 'text-gray-600 hover:bg-gray-200'}">
+                                <i class="fas fa-sign-in-alt mr-2"></i>Login
+                            </button>
+                            <button onclick="showRegister()" class="flex-1 text-center py-2 rounded-lg transition ${activeTab === 'register' ? 'gradient-bg text-white' : 'text-gray-600 hover:bg-gray-200'}">
+                                <i class="fas fa-user-plus mr-2"></i>Sign Up
+                            </button>
+                        </div>
+                        
+                        <form id="register-form" class="mt-8 space-y-6">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Username *</label>
+                                    <div class="relative">
+                                        <i class="fas fa-user absolute left-3 top-3 text-gray-400"></i>
+                                        <input type="text" id="reg-username" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Choose a username" required>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+                                    <div class="relative">
+                                        <i class="fas fa-envelope absolute left-3 top-3 text-gray-400"></i>
+                                        <input type="email" id="reg-email" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Enter your email" required>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Password *</label>
+                                    <div class="relative">
+                                        <i class="fas fa-lock absolute left-3 top-3 text-gray-400"></i>
+                                        <input type="password" id="reg-password" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Create a password (min 6 characters)" required>
+                                        <button type="button" onclick="togglePassword('reg-password')" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                            <i class="fas fa-eye text-gray-400"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password *</label>
+                                    <div class="relative">
+                                        <i class="fas fa-check-circle absolute left-3 top-3 text-gray-400"></i>
+                                        <input type="password" id="reg-confirm-password" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Confirm your password" required>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                    <div class="relative">
+                                        <i class="fas fa-id-card absolute left-3 top-3 text-gray-400"></i>
+                                        <input type="text" id="reg-fullname" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Enter your full name">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                    <div class="relative">
+                                        <i class="fas fa-phone absolute left-3 top-3 text-gray-400"></i>
+                                        <input type="tel" id="reg-phone" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Enter your phone number">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                    <div class="relative">
+                                        <i class="fas fa-map-marker-alt absolute left-3 top-3 text-gray-400"></i>
+                                        <input type="text" id="reg-address" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all input-focus-effect" placeholder="Enter your address">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center">
+                                <input type="checkbox" id="terms-checkbox" class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded">
+                                <label for="terms-checkbox" class="ml-2 block text-sm text-gray-900">
+                                    I agree to the <a href="#" class="text-purple-600 hover:underline">Terms and Conditions</a>
+                                </label>
+                            </div>
+                            
+                            <div>
+                                <button type="submit" class="ripple w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition transform hover:scale-105">
+                                    <i class="fas fa-user-plus mr-2"></i> Create Account
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center mt-4">
+                            <p class="text-xs text-gray-500">
+                                <i class="fas fa-shield-alt"></i> Your information is safe with us
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+            
+            document.getElementById('register-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const termsChecked = document.getElementById('terms-checkbox').checked;
+                if (!termsChecked) {
+                    showAlert('Error', 'Please accept the Terms and Conditions', 'error');
+                    return;
+                }
+                
+                const users = JSON.parse(localStorage.getItem('users'));
+                const username = document.getElementById('reg-username').value;
+                const email = document.getElementById('reg-email').value;
+                const password = document.getElementById('reg-password').value;
+                const confirmPassword = document.getElementById('reg-confirm-password').value;
+                
+                if (password !== confirmPassword) {
+                    showAlert('Error', 'Passwords do not match!', 'error');
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    showAlert('Error', 'Password must be at least 6 characters!', 'error');
+                    return;
+                }
+                
+                if (users.find(u => u.username === username)) {
+                    showAlert('Error', 'Username already exists!', 'error');
+                    return;
+                }
+                
+                if (users.find(u => u.email === email)) {
+                    showAlert('Error', 'Email already registered!', 'error');
+                    return;
+                }
+                
+                const newUser = {
+                    id: parseInt(localStorage.getItem('nextUserId')),
+                    username: username,
+                    email: email,
+                    password: password,
+                    fullName: document.getElementById('reg-fullname').value,
+                    phoneNumber: document.getElementById('reg-phone').value,
+                    address: document.getElementById('reg-address').value,
+                    role: 'CUSTOMER',
+                    createdAt: new Date().toISOString(),
+                    profilePicture: '👤',
+                    preferences: { newsletter: true, reminders: true }
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('nextUserId', (parseInt(localStorage.getItem('nextUserId')) + 1).toString());
+                
+                showAlert('Success!', 'Registration successful! Please login.', 'success');
+                showLogin();
+            });
+        }
+
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+            input.setAttribute('type', type);
+        }
+
+        function showForgotPassword() {
+            Swal.fire({
+                title: 'Reset Password',
+                html: `
+                    <div class="text-left">
+                        <p class="mb-4 text-gray-600">Enter your email address and we'll send you a link to reset your password.</p>
+                        <input type="email" id="reset-email" class="swal2-input w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Enter your email">
+                    </div>
+                `,
+                confirmButtonText: 'Send Reset Link',
+                showCancelButton: true,
+                preConfirm: () => {
+                    const email = document.getElementById('reset-email').value;
+                    const users = JSON.parse(localStorage.getItem('users'));
+                    const user = users.find(u => u.email === email);
+                    if (user) {
+                        const newPassword = Math.random().toString(36).slice(-8);
+                        user.password = newPassword;
+                        localStorage.setItem('users', JSON.stringify(users));
+                        Swal.fire('Success!', `Your new password is: ${newPassword}`, 'success');
+                    } else {
+                        Swal.fire('Error!', 'Email not found!', 'error');
+                    }
+                }
+            });
+        }
+
+        function socialLogin(provider) {
+            showAlert('Demo', `${provider} login would be integrated here. This is a demo.`, 'info');
+        }
+
+        function logout() {
+            Swal.fire({
+                title: 'Logout?',
+                text: "Are you sure you want to logout?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#667eea',
+                cancelButtonColor: '#dc2626',
+                confirmButtonText: 'Yes, logout'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    currentUser = null;
+                    localStorage.removeItem('currentUser');
+                    showAlert('Logged Out', 'You have been successfully logged out', 'info');
+                    updateNavigation();
+                    showLogin();
+                }
+            });
+        }
+
+        // ==================== DASHBOARD ====================
+        function showDashboard() {
+            const appointments = JSON.parse(localStorage.getItem('appointments'));
+            const userAppointments = appointments.filter(apt => apt.userId === currentUser.id);
+            const now = new Date();
+            const services = JSON.parse(localStorage.getItem('services'));
+            
+            const totalAppointments = userAppointments.length;
+            const upcomingAppointments = userAppointments.filter(apt => new Date(apt.appointmentDate) > now && apt.status !== 'CANCELLED').length;
+            const completedAppointments = userAppointments.filter(apt => apt.status === 'COMPLETED').length;
+            const cancelledAppointments = userAppointments.filter(apt => apt.status === 'CANCELLED').length;
+            const totalSpent = userAppointments.filter(apt => apt.status === 'COMPLETED').reduce((sum, apt) => {
+                const service = services.find(s => s.id === apt.serviceId);
+                return sum + (service?.price || 0);
+            }, 0);
+            
+            const recentAppointments = userAppointments.slice(0, 5);
+            
+            const html = `
+                <div class="animate-fade-in">
+                    <!-- Welcome Banner -->
+                    <div class="gradient-bg rounded-2xl text-white p-8 mb-8 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 opacity-10">
+                            <i class="fas fa-spa text-9xl"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="text-6xl">${currentUser.profilePicture || '👤'}</div>
+                                <div>
+                                    <h1 class="text-3xl font-bold">Welcome back, ${currentUser.fullName || currentUser.username}!</h1>
+                                    <p class="text-lg opacity-90">Ready for your next transformation? ✨</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-4 mt-6">
+                                <div class="bg-white bg-opacity-20 rounded-lg px-4 py-2">
+                                    <i class="fas fa-calendar-alt mr-2"></i>
+                                    ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                                </div>
+                                <div class="bg-white bg-opacity-20 rounded-lg px-4 py-2">
+                                    <i class="fas fa-star mr-2"></i>
+                                    Member since ${new Date(currentUser.createdAt).getFullYear()}
+                                </div>
+                                <div class="bg-white bg-opacity-20 rounded-lg px-4 py-2">
+                                    <i class="fas fa-trophy mr-2"></i>
+                                    ${totalAppointments} Appointments
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+                        <div class="bg-white rounded-xl p-6 shadow-lg card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Total Appointments</p>
+                                    <p class="text-3xl font-bold text-gray-800">${totalAppointments}</p>
+                                </div>
+                                <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-calendar-check text-white text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Upcoming</p>
+                                    <p class="text-3xl font-bold text-blue-600">${upcomingAppointments}</p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-clock text-blue-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Completed</p>
+                                    <p class="text-3xl font-bold text-green-600">${completedAppointments}</p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Cancelled</p>
+                                    <p class="text-3xl font-bold text-red-600">${cancelledAppointments}</p>
+                                </div>
+                                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-times-circle text-red-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Total Spent</p>
+                                    <p class="text-3xl font-bold text-purple-600">$${totalSpent}</p>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-purple-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <button onclick="showServices()" class="bg-white rounded-xl p-6 shadow-lg card-hover text-left group">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-14 h-14 gradient-bg rounded-full flex items-center justify-center group-hover:scale-110 transition">
+                                    <i class="fas fa-cut text-white text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold">Book a Service</h3>
+                                    <p class="text-gray-600 text-sm">Schedule your next appointment</p>
+                                </div>
+                            </div>
+                        </button>
+                        <button onclick="showMyAppointments()" class="bg-white rounded-xl p-6 shadow-lg card-hover text-left group">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center group-hover:scale-110 transition">
+                                    <i class="fas fa-list-alt text-blue-600 text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold">View Appointments</h3>
+                                    <p class="text-gray-600 text-sm">Check your booking history</p>
+                                </div>
+                            </div>
+                        </button>
+                        <button onclick="showProfile()" class="bg-white rounded-xl p-6 shadow-lg card-hover text-left group">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center group-hover:scale-110 transition">
+                                    <i class="fas fa-user-circle text-green-600 text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold">My Profile</h3>
+                                    <p class="text-gray-600 text-sm">Update your information</p>
+                                </div>
+                            </div>
+                        </button>
+                        <button onclick="showSettings()" class="bg-white rounded-xl p-6 shadow-lg card-hover text-left group">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-14 h-14 bg-yellow-100 rounded-full flex items-center justify-center group-hover:scale-110 transition">
+                                    <i class="fas fa-cog text-yellow-600 text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold">Settings</h3>
+                                    <p class="text-gray-600 text-sm">Manage preferences</p>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <!-- Recent Appointments -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="gradient-bg px-6 py-4">
+                            <h2 class="text-xl font-bold text-white">Recent Appointments</h2>
+                        </div>
+                        <div class="divide-y divide-gray-100">
+                            ${recentAppointments.length > 0 ? recentAppointments.map(apt => {
+                                const service = services.find(s => s.id === apt.serviceId);
+                                return `
+                                    <div class="p-6 hover:bg-gray-50 transition">
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center space-x-4">
+                                                <div class="w-12 h-12 ${apt.status === 'COMPLETED' ? 'bg-green-100' : apt.status === 'CONFIRMED' ? 'bg-blue-100' : apt.status === 'CANCELLED' ? 'bg-red-100' : 'bg-yellow-100'} rounded-full flex items-center justify-center">
+                                                    <i class="fas ${service?.image || 'fa-cut'} ${apt.status === 'COMPLETED' ? 'text-green-600' : apt.status === 'CONFIRMED' ? 'text-blue-600' : apt.status === 'CANCELLED' ? 'text-red-600' : 'text-yellow-600'} text-xl"></i>
+                                                </div>
+                                                <div>
+                                                    <h3 class="font-semibold">${service?.name || 'Service'}</h3>
+                                                    <p class="text-sm text-gray-500">${new Date(apt.appointmentDate).toLocaleString()}</p>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <span class="status-badge status-${apt.status.toLowerCase()}">${apt.status}</span>
+                                                <p class="text-sm text-gray-500 mt-1">$${service?.price || 0}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('') : '<div class="p-12 text-center text-gray-500"><i class="fas fa-calendar-alt text-4xl mb-3"></i><p>No appointments yet. Book your first service!</p></div>'}
+                        </div>
+                        ${recentAppointments.length > 0 ? `
+                            <div class="px-6 py-4 bg-gray-50">
+                                <button onclick="showMyAppointments()" class="text-purple-600 hover:text-purple-700 font-semibold">View All Appointments →</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        // ==================== PROFILE PAGE ====================
+        function showProfile() {
+            const html = `
+                <div class="max-w-4xl mx-auto animate-fade-in">
+                    <div class="bg-white rounded-xl shadow-xl overflow-hidden">
+                        <div class="gradient-bg px-8 py-6">
+                            <h2 class="text-2xl font-bold text-white">My Profile</h2>
+                            <p class="text-white opacity-90">Manage your personal information</p>
+                        </div>
+                        <div class="p-8">
+                            <div class="flex items-center space-x-6 mb-8">
+                                <div class="relative">
+                                    <div class="text-8xl cursor-pointer hover:opacity-80 transition" onclick="changeProfilePicture()">
+                                        ${currentUser.profilePicture || '👤'}
+                                    </div>
+                                    <button onclick="changeProfilePicture()" class="absolute bottom-0 right-0 bg-purple-600 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm">
+                                        <i class="fas fa-camera"></i>
+                                    </button>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold">${currentUser.fullName || currentUser.username}</h3>
+                                    <p class="text-gray-600">${currentUser.role}</p>
+                                    <p class="text-sm text-gray-500">Member since ${new Date(currentUser.createdAt).toLocaleDateString()}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                                    <div class="bg-gray-50 p-3 rounded-lg">${currentUser.username}</div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                    <div class="bg-gray-50 p-3 rounded-lg">${currentUser.email}</div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                    <div class="bg-gray-50 p-3 rounded-lg">${currentUser.fullName || 'Not provided'}</div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                    <div class="bg-gray-50 p-3 rounded-lg">${currentUser.phoneNumber || 'Not provided'}</div>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                    <div class="bg-gray-50 p-3 rounded-lg">${currentUser.address || 'Not provided'}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 flex space-x-4">
+                                <button onclick="editProfile()" class="gradient-bg text-white px-6 py-2 rounded-lg hover:opacity-90 transition">
+                                    <i class="fas fa-edit mr-2"></i> Edit Profile
+                                </button>
+                                <button onclick="changePassword()" class="border border-purple-600 text-purple-600 px-6 py-2 rounded-lg hover:bg-purple-50 transition">
+                                    <i class="fas fa-key mr-2"></i> Change Password
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        function changeProfilePicture() {
+            const emojis = ['👩', '👨', '👧', '👦', '👩‍🦰', '👨‍🦰', '👩‍🦳', '👨‍🦳', '👩‍🦱', '👨‍🦱', '👸', '🤴', '🧑', '👤'];
+            Swal.fire({
+                title: 'Choose Profile Picture',
+                html: `
+                    <div class="grid grid-cols-4 gap-2 p-4">
+                        ${emojis.map(emoji => `
+                            <button onclick="setProfilePicture('${emoji}')" class="text-4xl p-2 hover:bg-gray-100 rounded-lg transition">${emoji}</button>
+                        `).join('')}
+                    </div>
+                `,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'Close'
+            });
+        }
+
+        function setProfilePicture(emoji) {
+            const users = JSON.parse(localStorage.getItem('users'));
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].profilePicture = emoji;
+                localStorage.setItem('users', JSON.stringify(users));
+                currentUser = users[userIndex];
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showAlert('Success', 'Profile picture updated!', 'success');
+                showProfile();
+            }
+            Swal.close();
+        }
+
+        function editProfile() {
+            Swal.fire({
+                title: 'Edit Profile',
+                html: `
+                    <input id="edit-fullname" class="swal2-input w-full px-4 py-2 border border-gray-300 rounded-lg mb-3" placeholder="Full Name" value="${currentUser.fullName || ''}">
+                    <input id="edit-phone" class="swal2-input w-full px-4 py-2 border border-gray-300 rounded-lg mb-3" placeholder="Phone Number" value="${currentUser.phoneNumber || ''}">
+                    <input id="edit-address" class="swal2-input w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Address" value="${currentUser.address || ''}">
+                `,
+                confirmButtonText: 'Update',
+                showCancelButton: true,
+                preConfirm: () => {
+                    const fullName = document.getElementById('edit-fullname').value;
+                    const phoneNumber = document.getElementById('edit-phone').value;
+                    const address = document.getElementById('edit-address').value;
+                    
+                    const users = JSON.parse(localStorage.getItem('users'));
+                    const userIndex = users.findIndex(u => u.id === currentUser.id);
+                    if (userIndex !== -1) {
+                        users[userIndex].fullName = fullName;
+                        users[userIndex].phoneNumber = phoneNumber;
+                        users[userIndex].address = address;
+                        localStorage.setItem('users', JSON.stringify(users));
+                        currentUser = users[userIndex];
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        showAlert('Success', 'Profile updated successfully!', 'success');
+                        showProfile();
+                    }
+                }
+            });
+        }
+
+        function changePassword() {
+            Swal.fire({
+                title: 'Change Password',
+                html: `
+                    <input type="password" id="old-password" class="swal2-input w-full px-4 py-2 border border-gray-300 rounded-lg mb-3" placeholder="Current Password">
+                    <input type="password" id="new-password" class="swal2-input w-full px-4 py-2 border border-gray-300 rounded-lg mb-3" placeholder="New Password (min 6 characters)">
+                    <input type="password" id="confirm-password" class="swal2-input w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Confirm New Password">
+                `,
+                confirmButtonText: 'Update Password',
+                showCancelButton: true,
+                preConfirm: () => {
+                    const oldPassword = document.getElementById('old-password').value;
+                    const newPassword = document.getElementById('new-password').value;
+                    const confirmPassword = document.getElementById('confirm-password').value;
+                    
+                    if (currentUser.password !== oldPassword) {
+                        Swal.showValidationMessage('Current password is incorrect!');
+                        return false;
+                    }
+                    
+                    if (newPassword.length < 6) {
+                        Swal.showValidationMessage('New password must be at least 6 characters!');
+                        return false;
+                    }
+                    
+                    if (newPassword !== confirmPassword) {
+                        Swal.showValidationMessage('New passwords do not match!');
+                        return false;
+                    }
+                    
+                    const users = JSON.parse(localStorage.getItem('users'));
+                    const userIndex = users.findIndex(u => u.id === currentUser.id);
+                    if (userIndex !== -1) {
+                        users[userIndex].password = newPassword;
+                        localStorage.setItem('users', JSON.stringify(users));
+                        currentUser = users[userIndex];
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        showAlert('Success', 'Password changed successfully!', 'success');
+                    }
+                }
+            });
+        }
+
+        function showSettings() {
+            const html = `
+                <div class="max-w-4xl mx-auto animate-fade-in">
+                    <div class="bg-white rounded-xl shadow-xl overflow-hidden">
+                        <div class="gradient-bg px-8 py-6">
+                            <h2 class="text-2xl font-bold text-white">Settings</h2>
+                            <p class="text-white opacity-90">Manage your preferences and notifications</p>
+                        </div>
+                        <div class="p-8">
+                            <div class="space-y-6">
+                                <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h3 class="font-semibold">Email Notifications</h3>
+                                        <p class="text-sm text-gray-600">Receive appointment reminders and offers</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="email-notifications" class="sr-only peer" ${currentUser.preferences?.newsletter !== false ? 'checked' : ''}>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h3 class="font-semibold">SMS Reminders</h3>
+                                        <p class="text-sm text-gray-600">Get SMS alerts for upcoming appointments</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="sms-reminders" class="sr-only peer" ${currentUser.preferences?.reminders !== false ? 'checked' : ''}>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h3 class="font-semibold">Dark Mode</h3>
+                                        <p class="text-sm text-gray-600">Switch between light and dark theme</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="dark-mode" class="sr-only peer">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mt-8">
+                                <button onclick="saveSettings()" class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                    <i class="fas fa-save mr-2"></i> Save Settings
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        function saveSettings() {
+            const emailNotifications = document.getElementById('email-notifications')?.checked;
+            const smsReminders = document.getElementById('sms-reminders')?.checked;
+            
+            const users = JSON.parse(localStorage.getItem('users'));
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].preferences = {
+                    newsletter: emailNotifications !== undefined ? emailNotifications : currentUser.preferences?.newsletter,
+                    reminders: smsReminders !== undefined ? smsReminders : currentUser.preferences?.reminders
+                };
+                localStorage.setItem('users', JSON.stringify(users));
+                currentUser = users[userIndex];
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showAlert('Success', 'Settings saved successfully!', 'success');
+                showDashboard();
+            }
+        }
+
+        // ==================== SERVICES ====================
+        function showServices() {
+            const services = JSON.parse(localStorage.getItem('services')).filter(s => s.isActive);
+            const categories = [...new Set(services.map(s => s.category))];
+            
+            const html = `
+                <div class="animate-fade-in">
+                    <div class="text-center mb-12">
+                        <h1 class="text-4xl font-bold gradient-text mb-4">Our Premium Services</h1>
+                        <p class="text-gray-600 text-lg">Choose from our wide range of luxury beauty services</p>
+                    </div>
+                    
+                    <!-- Category Filters -->
+                    <div class="flex flex-wrap justify-center gap-3 mb-12">
+                        <button onclick="showServices()" class="px-6 py-2 gradient-bg text-white rounded-full font-semibold hover:opacity-90 transition transform hover:scale-105">
+                            All Services
+                        </button>
+                        ${categories.map(cat => `
+                            <button onclick="filterServices('${cat}')" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-full font-semibold hover:bg-purple-600 hover:text-white transition transform hover:scale-105">
+                                ${cat}
+                            </button>
+                        `).join('')}
+                    </div>
+                    
+                    <!-- Services Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        ${services.map(service => `
+                            <div class="service-card bg-white rounded-xl shadow-lg overflow-hidden">
+                                <div class="relative">
+                                    <div class="gradient-bg h-32 flex items-center justify-center">
+                                        <i class="fas ${service.image} text-6xl text-white opacity-80"></i>
+                                    </div>
+                                    <div class="absolute top-4 right-4 bg-white rounded-full px-3 py-1 text-sm font-bold text-purple-600 shadow-lg">
+                                        ⭐ ${service.popularity}%
+                                    </div>
+                                </div>
+                                <div class="p-6">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h3 class="text-xl font-bold">${service.name}</h3>
+                                        <span class="text-2xl font-bold gradient-text">$${service.price}</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm mb-4">${service.description}</p>
+                                    <div class="flex justify-between items-center mb-4 text-sm text-gray-500">
+                                        <span><i class="far fa-clock mr-1"></i> ${service.duration} mins</span>
+                                        <span><i class="fas fa-tag mr-1"></i> ${service.category}</span>
+                                    </div>
+                                    <button onclick="bookService(${service.id})" class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition transform hover:scale-105">
+                                        <i class="fas fa-calendar-plus mr-2"></i> Book Now
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        function filterServices(category) {
+            const services = JSON.parse(localStorage.getItem('services')).filter(s => s.isActive && s.category === category);
+            const html = `
+                <div class="animate-fade-in">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h1 class="text-3xl font-bold gradient-text">${category} Services</h1>
+                            <p class="text-gray-600 mt-2">Discover our premium ${category.toLowerCase()} treatments</p>
+                        </div>
+                        <button onclick="showServices()" class="text-purple-600 hover:text-purple-700 font-semibold">
+                            <i class="fas fa-arrow-left mr-2"></i> Back to all services
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        ${services.map(service => `
+                            <div class="service-card bg-white rounded-xl shadow-lg overflow-hidden">
+                                <div class="gradient-bg h-32 flex items-center justify-center">
+                                    <i class="fas ${service.image} text-6xl text-white opacity-80"></i>
+                                </div>
+                                <div class="p-6">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h3 class="text-xl font-bold">${service.name}</h3>
+                                        <span class="text-2xl font-bold gradient-text">$${service.price}</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm mb-4">${service.description}</p>
+                                    <div class="flex justify-between items-center mb-4 text-sm text-gray-500">
+                                        <span><i class="far fa-clock mr-1"></i> ${service.duration} mins</span>
+                                        <span><i class="fas fa-tag mr-1"></i> ${service.category}</span>
+                                    </div>
+                                    <button onclick="bookService(${service.id})" class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                        Book Now
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        // ==================== BOOKING SYSTEM ====================
+        function bookService(serviceId) {
+            selectedService = JSON.parse(localStorage.getItem('services')).find(s => s.id === serviceId);
+            showBookingCalendar();
+        }
+
+        function showBookingCalendar() {
+            const today = new Date();
+            const dates = [];
+            for (let i = 0; i < 14; i++) {
+                const date = new Date();
+                date.setDate(today.getDate() + i);
+                dates.push(date);
+            }
+            
+            const html = `
+                <div class="max-w-4xl mx-auto animate-fade-in">
+                    <div class="bg-white rounded-xl shadow-xl overflow-hidden">
+                        <div class="gradient-bg px-8 py-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-2xl font-bold text-white">Book Appointment</h2>
+                                    <p class="text-white opacity-90">${selectedService.name} - $${selectedService.price}</p>
+                                </div>
+                                <button onclick="showServices()" class="text-white hover:bg-white hover:bg-opacity-20 px-4 py-2 rounded-lg transition">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-8">
+                            <div class="mb-8">
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <i class="fas fa-calendar-alt text-purple-600 mr-2"></i>
+                                    Select Date
+                                </h3>
+                                <div class="grid grid-cols-7 gap-3">
+                                    ${dates.map(date => `
+                                        <button onclick="selectDate('${date.toISOString()}')" class="calendar-day p-3 text-center rounded-lg border-2 border-gray-200 hover:border-purple-500 transition">
+                                            <div class="text-xs font-semibold text-gray-500">${date.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                                            <div class="text-xl font-bold">${date.getDate()}</div>
+                                            <div class="text-xs text-gray-500">${date.toLocaleDateString('en-US', { month: 'short' })}</div>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <div id="time-slots-container"></div>
+                            <div id="booking-summary" class="mt-8"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        function selectDate(dateStr) {
+            selectedDate = new Date(dateStr);
+            const bookedSlots = getBookedSlotsForDate(selectedDate);
+            const allSlots = generateTimeSlots();
+            
+            allSlots.forEach(slot => {
+                const [hours, minutes] = slot.time.split(':');
+                const isBooked = bookedSlots.some(apt => {
+                    const aptDate = new Date(apt.appointmentDate);
+                    return aptDate.getHours() === parseInt(hours) && aptDate.getMinutes() === parseInt(minutes);
+                });
+                slot.available = !isBooked;
+            });
+            
+            const timeSlotsHtml = `
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-clock text-purple-600 mr-2"></i>
+                        Select Time for ${selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+                    </h3>
+                    <div class="grid grid-cols-4 gap-3">
+                        ${allSlots.map(slot => `
+                            <button onclick="selectTime('${slot.time}')" class="time-slot p-3 text-center rounded-lg border-2 ${slot.available ? 'border-purple-300 hover:bg-purple-600 hover:text-white' : 'booked'}" ${!slot.available ? 'disabled' : ''}>
+                                ${slot.time}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('time-slots-container').innerHTML = timeSlotsHtml;
+        }
+
+        function selectTime(time) {
+            selectedTime = time;
+            const [hours, minutes] = time.split(':');
+            const appointmentDateTime = new Date(selectedDate);
+            appointmentDateTime.setHours(parseInt(hours), parseInt(minutes), 0);
+            
+            const endTime = new Date(appointmentDateTime);
+            endTime.setMinutes(endTime.getMinutes() + selectedService.duration);
+            
+            const summaryHtml = `
+                <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                        Booking Summary
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">Service:</span>
+                            <span>${selectedService.name}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">Date:</span>
+                            <span>${appointmentDateTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">Time:</span>
+                            <span>${time}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">Duration:</span>
+                            <span>${selectedService.duration} minutes</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">End Time:</span>
+                            <span>${endTime.toLocaleTimeString()}</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-3 border-t border-gray-200">
+                            <span class="font-bold text-lg">Total Price:</span>
+                            <span class="text-2xl font-bold gradient-text">$${selectedService.price}</span>
+                        </div>
+                    </div>
+                    <button onclick="confirmBooking()" class="w-full mt-6 gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition transform hover:scale-105">
+                        <i class="fas fa-check-circle mr-2"></i> Confirm Booking
+                    </button>
+                </div>
+            `;
+            document.getElementById('booking-summary').innerHTML = summaryHtml;
+        }
+
+        function confirmBooking() {
+            const [hours, minutes] = selectedTime.split(':');
+            const appointmentDateTime = new Date(selectedDate);
+            appointmentDateTime.setHours(parseInt(hours), parseInt(minutes), 0);
+            
+            const endTime = new Date(appointmentDateTime);
+            endTime.setMinutes(endTime.getMinutes() + selectedService.duration);
+            
+            const newAppointment = {
+                id: parseInt(localStorage.getItem('nextAppointmentId')),
+                userId: currentUser.id,
+                serviceId: selectedService.id,
+                appointmentDate: appointmentDateTime.toISOString(),
+                endTime: endTime.toISOString(),
+                status: 'PENDING',
+                notes: '',
+                createdAt: new Date().toISOString()
+            };
+            
+            const appointments = JSON.parse(localStorage.getItem('appointments'));
+            appointments.push(newAppointment);
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+            localStorage.setItem('nextAppointmentId', (parseInt(localStorage.getItem('nextAppointmentId')) + 1).toString());
+            
+            showAlert('Booking Confirmed!', `Your appointment for ${selectedService.name} has been booked successfully.`, 'success');
+            showMyAppointments();
+        }
+
+        // ==================== APPOINTMENTS MANAGEMENT ====================
+        function showMyAppointments() {
+            const appointments = JSON.parse(localStorage.getItem('appointments'));
+            const userAppointments = appointments.filter(apt => apt.userId === currentUser.id).sort((a, b) => new Date(b.appointmentDate) - new Date(a.appointmentDate));
+            const services = JSON.parse(localStorage.getItem('services'));
+            
+            const html = `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h1 class="text-3xl font-bold gradient-text">My Appointments</h1>
+                            <p class="text-gray-600 mt-2">Manage all your bookings in one place</p>
+                        </div>
+                        <button onclick="showServices()" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition transform hover:scale-105">
+                            <i class="fas fa-plus mr-2"></i> New Booking
+                        </button>
+                    </div>
+                    
+                    ${userAppointments.length === 0 ? `
+                        <div class="bg-white rounded-xl shadow-lg p-12 text-center">
+                            <div class="text-6xl mb-4">📅</div>
+                            <h3 class="text-xl font-semibold text-gray-600 mb-2">No Appointments Yet</h3>
+                            <p class="text-gray-500 mb-6">Book your first appointment and experience luxury!</p>
+                            <button onclick="showServices()" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                Browse Services
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="space-y-4">
+                            ${userAppointments.map(apt => {
+                                const service = services.find(s => s.id === apt.serviceId);
+                                const isPast = new Date(apt.appointmentDate) < new Date();
+                                return `
+                                    <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition">
+                                        <div class="flex flex-wrap justify-between items-center">
+                                            <div class="flex items-center space-x-4">
+                                                <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center">
+                                                    <i class="fas ${service?.image || 'fa-cut'} text-white text-2xl"></i>
+                                                </div>
+                                                <div>
+                                                    <h3 class="text-xl font-bold">${service?.name || 'Service'}</h3>
+                                                    <p class="text-gray-500 text-sm">
+                                                        <i class="far fa-calendar-alt mr-1"></i> ${new Date(apt.appointmentDate).toLocaleString()}
+                                                    </p>
+                                                    <p class="text-gray-500 text-sm">
+                                                        <i class="far fa-clock mr-1"></i> ${service?.duration || 0} mins
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <span class="status-badge status-${apt.status.toLowerCase()}">${apt.status}</span>
+                                                <p class="text-lg font-bold gradient-text mt-2">$${service?.price || 0}</p>
+                                                ${apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED' && !isPast ? `
+                                                    <button onclick="cancelAppointment(${apt.id})" class="mt-2 text-red-600 hover:text-red-700 text-sm">
+                                                        <i class="fas fa-times-circle"></i> Cancel
+                                                    </button>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                        ${apt.notes ? `<div class="mt-3 p-3 bg-gray-50 rounded-lg text-sm text-gray-600"><i class="fas fa-comment mr-2"></i>${apt.notes}</div>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        function cancelAppointment(appointmentId) {
+            Swal.fire({
+                title: 'Cancel Appointment?',
+                text: "This action cannot be undone!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, cancel it',
+                cancelButtonText: 'No, keep it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const appointments = JSON.parse(localStorage.getItem('appointments'));
+                    const index = appointments.findIndex(apt => apt.id === appointmentId);
+                    if (index !== -1) {
+                        appointments[index].status = 'CANCELLED';
+                        localStorage.setItem('appointments', JSON.stringify(appointments));
+                        showAlert('Cancelled', 'Your appointment has been cancelled successfully.', 'success');
+                        showMyAppointments();
+                    }
+                }
+            });
+        }
+
+        // ==================== ADMIN PANEL ====================
+        function showAdminPanel() {
+            if (currentUser.role !== 'ADMIN') {
+                showAlert('Access Denied', 'You do not have permission to access this page', 'error');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('users'));
+            const services = JSON.parse(localStorage.getItem('services'));
+            const appointments = JSON.parse(localStorage.getItem('appointments'));
+            const totalRevenue = appointments.filter(a => a.status === 'COMPLETED').reduce((sum, a) => {
+                const service = services.find(s => s.id === a.serviceId);
+                return sum + (service?.price || 0);
+            }, 0);
+            
+            const html = `
+                <div class="animate-fade-in">
+                    <div class="mb-8">
+                        <h1 class="text-3xl font-bold gradient-text">Admin Dashboard</h1>
+                        <p class="text-gray-600 mt-2">Complete control over your salon management system</p>
+                    </div>
+                    
+                    <!-- Stats Overview -->
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+                        <div class="bg-white rounded-xl p-6 shadow-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Total Users</p>
+                                    <p class="text-2xl font-bold">${users.length}</p>
+                                </div>
+                                <i class="fas fa-users text-3xl text-purple-500"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Active Services</p>
+                                    <p class="text-2xl font-bold">${services.filter(s => s.isActive).length}</p>
+                                </div>
+                                <i class="fas fa-cut text-3xl text-blue-500"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Total Appointments</p>
+                                    <p class="text-2xl font-bold">${appointments.length}</p>
+                                </div>
+                                <i class="fas fa-calendar text-3xl text-green-500"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Completed</p>
+                                    <p class="text-2xl font-bold">${appointments.filter(a => a.status === 'COMPLETED').length}</p>
+                                </div>
+                                <i class="fas fa-check-circle text-3xl text-green-600"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Total Revenue</p>
+                                    <p class="text-2xl font-bold">$${totalRevenue}</p>
+                                </div>
+                                <i class="fas fa-dollar-sign text-3xl text-yellow-500"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Admin Tabs -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="border-b border-gray-200">
+                            <nav class="flex -mb-px">
+                                <button onclick="showUsersList()" class="px-6 py-4 text-sm font-medium border-b-2 border-purple-500 text-purple-600 hover:bg-purple-50 transition">
+                                    <i class="fas fa-users mr-2"></i> Users Management
+                                </button>
+                                <button onclick="showAdminServices()" class="px-6 py-4 text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-cut mr-2"></i> Services Management
+                                </button>
+                                <button onclick="showAllAppointments()" class="px-6 py-4 text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-calendar-alt mr-2"></i> Appointments
+                                </button>
+                            </nav>
+                        </div>
+                        <div id="admin-content" class="p-6">
+                            ${generateUsersList()}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        function generateUsersList() {
+            const users = JSON.parse(localStorage.getItem('users'));
+            return `
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            ${users.map(user => `
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-4 py-3 text-sm">${user.id}</td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="text-2xl">${user.profilePicture || '👤'}</div>
+                                            <div>
+                                                <div class="font-medium">${user.fullName || user.username}</div>
+                                                <div class="text-xs text-gray-500">@${user.username}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm">${user.email}</td>
+                                    <td class="px-4 py-3">
+                                        <span class="px-2 py-1 rounded-full text-xs ${user.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">
+                                            ${user.role}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm">${user.phoneNumber || '-'}</td>
+                                    <td class="px-4 py-3 text-sm">${new Date(user.createdAt).toLocaleDateString()}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function showAdminServices() {
+            const services = JSON.parse(localStorage.getItem('services'));
+            const html = `
+                <div>
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold">Services Management</h3>
+                        <button onclick="showAddServiceForm()" class="gradient-bg text-white px-4 py-2 rounded-lg hover:opacity-90 transition">
+                            <i class="fas fa-plus mr-2"></i> Add New Service
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${services.map(service => `
+                            <div class="border rounded-lg p-4 hover:shadow-lg transition">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas ${service.image} text-2xl text-purple-500"></i>
+                                        <h4 class="font-bold">${service.name}</h4>
+                                    </div>
+                                    <span class="text-lg font-bold text-purple-600">$${service.price}</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">${service.description}</p>
+                                <div class="flex justify-between items-center text-sm text-gray-500 mb-3">
+                                    <span><i class="far fa-clock"></i> ${service.duration} mins</span>
+                                    <span><i class="fas fa-tag"></i> ${service.category}</span>
+                                    <span><i class="fas fa-star"></i> ${service.popularity}%</span>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="toggleServiceStatus(${service.id})" class="flex-1 ${service.isActive ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'} px-3 py-1 rounded text-sm">
+                                        ${service.isActive ? 'Deactivate' : 'Activate'}
+                                    </button>
+                                    <button onclick="editService(${service.id})" class="flex-1 bg-blue-100 text-blue-600 px-3 py-1 rounded text-sm">
+                                        Edit
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('admin-content').innerHTML = html;
+        }
+
+        function showAddServiceForm() {
+            const html = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 modal-enter">
+                    <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold gradient-text">Add New Service</h2>
+                            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <form id="add-service-form">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Service Name *</label>
+                                    <input type="text" id="service-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                    <textarea id="service-desc" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Price ($) *</label>
+                                    <input type="number" step="0.01" id="service-price" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Duration (minutes) *</label>
+                                    <input type="number" id="service-duration" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Category *</label>
+                                    <select id="service-category" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                                        <option value="Hair">Hair</option>
+                                        <option value="Nails">Nails</option>
+                                        <option value="Skin">Skin</option>
+                                        <option value="Spa">Spa</option>
+                                        <option value="Makeup">Makeup</option>
+                                        <option value="Hair Removal">Hair Removal</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex space-x-3 mt-6">
+                                <button type="submit" class="flex-1 gradient-bg text-white py-2 rounded-lg font-semibold hover:opacity-90 transition">
+                                    Add Service
+                                </button>
+                                <button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', html);
+            
+            document.getElementById('add-service-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const services = JSON.parse(localStorage.getItem('services'));
+                const newService = {
+                    id: parseInt(localStorage.getItem('nextServiceId')),
+                    name: document.getElementById('service-name').value,
+                    description: document.getElementById('service-desc').value || 'Premium service',
+                    price: parseFloat(document.getElementById('service-price').value),
+                    duration: parseInt(document.getElementById('service-duration').value),
+                    category: document.getElementById('service-category').value,
+                    isActive: true,
+                    image: 'fa-cut',
+                    popularity: 80
+                };
+                services.push(newService);
+                localStorage.setItem('services', JSON.stringify(services));
+                localStorage.setItem('nextServiceId', (parseInt(localStorage.getItem('nextServiceId')) + 1).toString());
+                showAlert('Success!', 'Service added successfully', 'success');
+                closeModal();
+                showAdminPanel();
+            });
+        }
+
+        function editService(serviceId) {
+            const services = JSON.parse(localStorage.getItem('services'));
+            const service = services.find(s => s.id === serviceId);
+            
+            const html = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 modal-enter">
+                    <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold gradient-text">Edit Service</h2>
+                            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <form id="edit-service-form">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Service Name *</label>
+                                    <input type="text" id="edit-service-name" value="${service.name}" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                    <textarea id="edit-service-desc" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg">${service.description}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Price ($) *</label>
+                                    <input type="number" step="0.01" id="edit-service-price" value="${service.price}" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Duration (minutes) *</label>
+                                    <input type="number" id="edit-service-duration" value="${service.duration}" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Category *</label>
+                                    <select id="edit-service-category" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                        <option value="Hair" ${service.category === 'Hair' ? 'selected' : ''}>Hair</option>
+                                        <option value="Nails" ${service.category === 'Nails' ? 'selected' : ''}>Nails</option>
+                                        <option value="Skin" ${service.category === 'Skin' ? 'selected' : ''}>Skin</option>
+                                        <option value="Spa" ${service.category === 'Spa' ? 'selected' : ''}>Spa</option>
+                                        <option value="Makeup" ${service.category === 'Makeup' ? 'selected' : ''}>Makeup</option>
+                                        <option value="Hair Removal" ${service.category === 'Hair Removal' ? 'selected' : ''}>Hair Removal</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex space-x-3 mt-6">
+                                <button type="submit" class="flex-1 gradient-bg text-white py-2 rounded-lg font-semibold hover:opacity-90 transition">
+                                    Update Service
+                                </button>
+                                <button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', html);
+            
+            document.getElementById('edit-service-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const services = JSON.parse(localStorage.getItem('services'));
+                const index = services.findIndex(s => s.id === serviceId);
+                if (index !== -1) {
+                    services[index].name = document.getElementById('edit-service-name').value;
+                    services[index].description = document.getElementById('edit-service-desc').value;
+                    services[index].price = parseFloat(document.getElementById('edit-service-price').value);
+                    services[index].duration = parseInt(document.getElementById('edit-service-duration').value);
+                    services[index].category = document.getElementById('edit-service-category').value;
+                    localStorage.setItem('services', JSON.stringify(services));
+                    showAlert('Success!', 'Service updated successfully', 'success');
+                    closeModal();
+                    showAdminPanel();
+                }
+            });
+        }
+
+        function showAllAppointments() {
+            const appointments = JSON.parse(localStorage.getItem('appointments'));
+            const users = JSON.parse(localStorage.getItem('users'));
+            const services = JSON.parse(localStorage.getItem('services'));
+            
+            const html = `
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">All Appointments</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Service</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date & Time</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                ${appointments.map(apt => {
+                                    const user = users.find(u => u.id === apt.userId);
+                                    const service = services.find(s => s.id === apt.serviceId);
+                                    return `
+                                        <tr class="hover:bg-gray-50 transition">
+                                            <td class="px-4 py-3 text-sm">#${apt.id}</td>
+                                            <td class="px-4 py-3 text-sm">${user?.fullName || user?.username || 'Unknown'}</td>
+                                            <td class="px-4 py-3 text-sm">${service?.name || 'Unknown'}</td>
+                                            <td class="px-4 py-3 text-sm">${new Date(apt.appointmentDate).toLocaleString()}</td>
+                                            <td class="px-4 py-3">
+                                                <select onchange="updateAppointmentStatus(${apt.id}, this.value)" class="text-sm border rounded px-2 py-1">
+                                                    <option value="PENDING" ${apt.status === 'PENDING' ? 'selected' : ''}>PENDING</option>
+                                                    <option value="CONFIRMED" ${apt.status === 'CONFIRMED' ? 'selected' : ''}>CONFIRMED</option>
+                                                    <option value="COMPLETED" ${apt.status === 'COMPLETED' ? 'selected' : ''}>COMPLETED</option>
+                                                    <option value="CANCELLED" ${apt.status === 'CANCELLED' ? 'selected' : ''}>CANCELLED</option>
+                                                </select>
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <button onclick="deleteAppointment(${apt.id})" class="text-red-600 hover:text-red-800">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    ${appointments.length === 0 ? '<div class="text-center py-8 text-gray-500">No appointments found</div>' : ''}
+                </div>
+            `;
+            document.getElementById('admin-content').innerHTML = html;
+        }
+
+        function updateAppointmentStatus(appointmentId, newStatus) {
+            const appointments = JSON.parse(localStorage.getItem('appointments'));
+            const index = appointments.findIndex(apt => apt.id === appointmentId);
+            if (index !== -1) {
+                appointments[index].status = newStatus;
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                showAlert('Updated', `Appointment status changed to ${newStatus}`, 'success');
+                showAllAppointments();
+            }
+        }
+
+        function deleteAppointment(appointmentId) {
+            Swal.fire({
+                title: 'Delete Appointment?',
+                text: "This action cannot be undone!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, delete it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let appointments = JSON.parse(localStorage.getItem('appointments'));
+                    appointments = appointments.filter(apt => apt.id !== appointmentId);
+                    localStorage.setItem('appointments', JSON.stringify(appointments));
+                    showAlert('Deleted!', 'Appointment has been deleted.', 'success');
+                    showAllAppointments();
+                }
+            });
+        }
+
+        function toggleServiceStatus(serviceId) {
+            const services = JSON.parse(localStorage.getItem('services'));
+            const index = services.findIndex(s => s.id === serviceId);
+            if (index !== -1) {
+                services[index].isActive = !services[index].isActive;
+                localStorage.setItem('services', JSON.stringify(services));
+                showAlert('Updated', `Service ${services[index].isActive ? 'activated' : 'deactivated'}`, 'success');
+                showAdminPanel();
+            }
+        }
+
+        function showUsersList() {
+            document.getElementById('admin-content').innerHTML = generateUsersList();
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.fixed.inset-0.bg-black');
+            if (modal) modal.remove();
+        }
+
+        // ==================== NAVIGATION ====================
+        function updateNavigation() {
+            const navButtons = document.getElementById('nav-buttons');
+            if (currentUser) {
+                let buttons = `
+                    <button onclick="showDashboard()" class="hover:bg-white hover:bg-opacity-20 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                    </button>
+                    <button onclick="showServices()" class="hover:bg-white hover:bg-opacity-20 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-cut mr-2"></i> Services
+                    </button>
+                    <button onclick="showMyAppointments()" class="hover:bg-white hover:bg-opacity-20 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-calendar-alt mr-2"></i> Appointments
+                    </button>
+                `;
+                if (currentUser.role === 'ADMIN') {
+                    buttons += `<button onclick="showAdminPanel()" class="hover:bg-white hover:bg-opacity-20 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-crown mr-2"></i> Admin Panel
+                    </button>`;
+                }
+                buttons += `
+                    <div class="relative group">
+                        <button class="hover:bg-white hover:bg-opacity-20 px-4 py-2 rounded-lg transition flex items-center">
+                            <span class="mr-2">${currentUser.profilePicture || '👤'}</span>
+                            <span>${currentUser.username}</span>
+                            <i class="fas fa-chevron-down ml-2 text-xs"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-xl hidden group-hover:block z-50">
+                            <div class="py-2">
+                                <div class="px-4 py-3 border-b">
+                                    <p class="font-semibold">${currentUser.fullName || currentUser.username}</p>
+                                    <p class="text-sm text-gray-500">${currentUser.email}</p>
+                                </div>
+                                <button onclick="showProfile()" class="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-user-circle mr-2"></i> My Profile
+                                </button>
+                                <button onclick="showSettings()" class="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-cog mr-2"></i> Settings
+                                </button>
+                                <button onclick="logout()" class="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                navButtons.innerHTML = buttons;
+            } else {
+                navButtons.innerHTML = `
+                    <button onclick="showLogin()" class="hover:bg-white hover:bg-opacity-20 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Login
+                    </button>
+                    <button onclick="showRegister()" class="bg-white text-purple-600 px-4 py-2 rounded-lg font-semibold hover:bg-opacity-90 transition">
+                        <i class="fas fa-user-plus mr-2"></i> Register
+                    </button>
+                `;
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        initializeData();
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+        }
+        updateNavigation();
+        
+        if (currentUser) {
+            showDashboard();
+        } else {
+            showLogin();
+        }
+    </script>
+</body>
+</html>
